@@ -1,596 +1,621 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Пицца Империя 2.0</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пицца Империя 2.1</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #fff2df;
-  color: #392b21;
-  font: 15px system-ui, sans-serif;
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#fff2df;
+color:#392b21;
+font:15px system-ui,sans-serif;
 }
-
-main {
-  max-width: 520px;
-  margin: auto;
-  padding: 14px;
+main{
+max-width:520px;
+margin:auto;
+padding:14px;
 }
-
-header {
-  background: #244735;
-  color: white;
-  text-align: center;
-  border-radius: 18px;
-  padding: 20px 12px;
+header{
+background:#244735;
+color:white;
+text-align:center;
+border-radius:20px;
+padding:24px 16px;
 }
-
-h1 {
-  margin: 0;
-  font-size: 27px;
+h1{margin:8px 0;font-size:30px}
+h2{font-size:21px}
+.slogan{
+color:#ffda91;
+font-weight:700;
+margin:8px 0 16px;
 }
-
-.slogan {
-  color: #ffda91;
-  margin: 7px 0 16px;
-  font-weight: 600;
+[hidden]{display:none!important}
+#welcome{max-width:760px}
+#welcome h1{font-size:36px}
+#welcome p{line-height:1.6}
+.hero-pizza{
+width:190px;
+max-width:80%;
+margin:15px auto;
+filter:drop-shadow(0 8px 8px #0004);
 }
-
-#cash {
-  font-size: 38px;
-  font-weight: 850;
-  margin: 8px;
+.cta{
+display:block;
+background:#ffda91;
+color:#244735;
+text-decoration:none;
+font-weight:800;
+padding:17px;
+border-radius:13px;
+margin:20px auto;
+max-width:320px;
+text-align:center;
+font-size:18px;
 }
-
-.stats {
-  display: flex;
-  gap: 8px;
+.features{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+gap:12px;
 }
-
-.stats div {
-  flex: 1;
-  background: #ffffff18;
-  padding: 10px;
-  border-radius: 10px;
+.feature{
+background:#fffaf2;
+border:1px solid #e8d8bd;
+border-radius:16px;
+padding:17px;
 }
-
-.stats b {
-  display: block;
-  font-size: 21px;
+.feature b{
+display:block;
+font-size:17px;
+margin-bottom:6px;
 }
-
-.play {
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  padding: 15px;
+.feature p{margin:0}
+.path{
+text-align:center;
+background:#f4dfb9;
+border-radius:18px;
+padding:20px;
+line-height:2;
+font-weight:600;
 }
-
-#pizza {
-  width: 230px;
-  max-width: 85%;
-  border: 0;
-  background: none;
-  padding: 5px;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 8px 5px #89532155);
-  user-select: none;
+.end{text-align:center;margin-top:25px}
+#about,#reset{
+border:0;
+background:none;
+color:#315c40;
+padding:12px;
+font:inherit;
+cursor:pointer;
 }
-
-#pizza svg {
-  display: block;
-  width: 100%;
+#cash{
+font-size:38px;
+font-weight:850;
+margin:10px;
 }
-
-#pizza:active {
-  transform: scale(.88);
+.stats{display:flex;gap:8px}
+.stats div{
+flex:1;
+background:#ffffff18;
+padding:10px;
+border-radius:10px;
 }
-
-.bounce {
-  animation: bounce .25s ease-out;
+.stats b{display:block;font-size:21px}
+.play{
+text-align:center;
+position:relative;
+overflow:hidden;
+padding:15px;
 }
-
-@keyframes bounce {
-  0% { transform: scale(.88) rotate(-2deg); }
-  55% { transform: scale(1.06) rotate(2deg); }
-  100% { transform: scale(1); }
+#pizza{
+width:230px;
+max-width:85%;
+border:0;
+background:none;
+padding:5px;
+cursor:pointer;
+touch-action:manipulation;
+-webkit-tap-highlight-color:transparent;
+filter:drop-shadow(0 8px 5px #89532155);
+user-select:none;
 }
-
-.float {
-  position: absolute;
-  pointer-events: none;
-  color: #287b42;
-  font-weight: 900;
-  font-size: 25px;
-  text-shadow: 0 1px white;
-  animation: float .8s ease-out forwards;
+#pizza svg{display:block;width:100%}
+#pizza:active{transform:scale(.88)}
+.bounce{animation:bounce .25s ease-out}
+@keyframes bounce{
+0%{transform:scale(.88) rotate(-2deg)}
+55%{transform:scale(1.06) rotate(2deg)}
+100%{transform:scale(1)}
 }
-
-@keyframes float {
-  to {
-    transform: translateY(-100px);
-    opacity: 0;
-  }
+.float{
+position:absolute;
+pointer-events:none;
+color:#287b42;
+font-weight:900;
+font-size:25px;
+text-shadow:0 1px white;
+animation:float .8s ease-out forwards;
 }
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #fffaf2;
-  border: 1px solid #e9d9c1;
-  border-radius: 12px;
-  padding: 12px;
-  margin: 8px 0;
+@keyframes float{
+to{transform:translateY(-100px);opacity:0}
 }
-
-.ico { font-size: 29px; }
-.info { flex: 1; min-width: 0; }
-small { color: #806e5c; }
-
-.track {
-  height: 6px;
-  background: #e8dfd1;
-  border-radius: 8px;
-  overflow: hidden;
-  margin: 6px 0;
+.item{
+display:flex;
+align-items:center;
+gap:10px;
+background:#fffaf2;
+border:1px solid #e9d9c1;
+border-radius:12px;
+padding:12px;
+margin:8px 0;
 }
-
-.fill {
-  height: 100%;
-  background: #52825a;
-  transition: width .2s;
+.ico{font-size:29px}
+.info{flex:1;min-width:0}
+small{color:#806e5c}
+header small{color:#ffda91}
+.track{
+height:6px;
+background:#e8dfd1;
+border-radius:8px;
+overflow:hidden;
+margin:6px 0;
 }
-
-.buy {
-  border: 0;
-  border-radius: 9px;
-  background: #315c40;
-  color: white;
-  font: inherit;
-  font-weight: 700;
-  padding: 11px 9px;
-  cursor: pointer;
-  touch-action: manipulation;
+.fill{
+height:100%;
+background:#52825a;
+transition:width .2s;
 }
-
-.buy:disabled {
-  background: #e5ded3;
-  color: #958779;
+.buy{
+border:0;
+border-radius:9px;
+background:#315c40;
+color:white;
+font:inherit;
+font-weight:700;
+padding:11px 9px;
+cursor:pointer;
+touch-action:manipulation;
 }
-
-.expand {
-  padding: 14px;
-  background: #f4dfb9;
-  border-radius: 12px;
-  margin: 12px 0;
+.buy:disabled{
+background:#e5ded3;
+color:#958779;
 }
-
-.expand button { width: 100%; }
-
-footer {
-  text-align: center;
-  padding: 12px;
+.expand{
+padding:14px;
+background:#f4dfb9;
+border-radius:12px;
+margin:12px 0;
 }
-
-#reset {
-  border: 0;
-  background: none;
-  color: #806e5c;
-  padding: 12px;
+.expand button{width:100%}
+footer{
+text-align:center;
+padding:20px 10px;
+color:#806e5c;
+font-size:12px;
 }
-
-h2 { font-size: 18px; }
 </style>
 </head>
-
 <body>
-<main>
+
+<main id="welcome">
 
 <header>
-  <h1>🍕 Пицца Империя</h1>
+<small>ЭКОНОМИЧЕСКИЙ КЛИКЕР · 2.1</small>
+<div class="hero-pizza" id="heroPizza"></div>
+<h1>Пицца Империя</h1>
+<div class="slogan">
+Нажимай, зарабатывай и расширяйся!
+</div>
+<p>
+Начни с маленькой домашней кухни
+и построй собственную ресторанную империю.
+</p>
+<a class="cta" id="start" href="#game">
+▶ Начать играть
+</a>
+<small>
+Бесплатно · Без регистрации · В браузере
+</small>
+</header>
 
-  <div class="slogan">
-    Нажимай, зарабатывай и расширяйся!
-  </div>
+<h2>Как играть?</h2>
 
-  <div id="name"></div>
-  <div id="cash">0 ₽</div>
+<div class="features">
 
-  <div class="stats">
-    <div>
-      За нажатие
-      <b id="power">10 ₽</b>
-    </div>
-    <div>
-      В секунду
-      <b id="passive">0 ₽</b>
-    </div>
-  </div>
+<div class="feature">
+<b>🍕 Готовь пиццу</b>
+<p>Нажимай на пиццу и зарабатывай деньги.</p>
+</div>
+
+<div class="feature">
+<b>👨‍🍳 Нанимай сотрудников</b>
+<p>Пиццамейкеры увеличивают заработок,
+а курьеры приносят пассивный доход.</p>
+</div>
+
+<div class="feature">
+<b>🔥 Покупай оборудование</b>
+<p>Новые печи увеличивают доход
+за каждое нажатие.</p>
+</div>
+
+<div class="feature">
+<b>🏪 Расширяй ресторан</b>
+<p>Открывай новые уровни,
+увеличивай штат и развивай бизнес.</p>
+</div>
+
+</div>
+
+<h2>Твой путь к успеху</h2>
+
+<div class="path">
+🏠 Домашняя кухня<br>
+↓<br>
+🏪 Мини-пиццерия<br>
+↓<br>
+🍽️ Пиццерия<br>
+↓<br>
+🏢 Большой ресторан<br>
+↓<br>
+🏆 Флагман
+</div>
+
+<section class="end">
+<h2>Готов построить свою империю?</h2>
+<p>Начни с первой пиццы и стань
+владельцем большого ресторана!</p>
+<a class="cta" href="#game">
+🍕 Играть сейчас
+</a>
+</section>
+
+<footer>
+Пицца Империя © 2026<br>
+Все игровые данные вымышлены
+</footer>
+
+</main>
+
+<main id="game" hidden>
+
+<button id="about">← Об игре</button>
+
+<header>
+<h1>🍕 Пицца Империя</h1>
+<div class="slogan">
+Нажимай, зарабатывай и расширяйся!
+</div>
+<div id="name"></div>
+<div id="cash">0 ₽</div>
+<div class="stats">
+<div>За нажатие<b id="power">10 ₽</b></div>
+<div>В секунду<b id="passive">0 ₽</b></div>
+</div>
 </header>
 
 <div class="play" id="play">
-
-<button id="pizza" aria-label="Приготовить пиццу">
-
-<svg viewBox="0 0 280 280">
-<defs>
-  <radialGradient id="crust">
-    <stop stop-color="#ffdb94"/>
-    <stop offset=".86" stop-color="#e8ac58"/>
-    <stop offset="1" stop-color="#b87934"/>
-  </radialGradient>
-
-  <radialGradient id="cheese">
-    <stop stop-color="#fff0a7"/>
-    <stop offset="1" stop-color="#efb33d"/>
-  </radialGradient>
-</defs>
-
-<circle cx="140" cy="140" r="132"
-fill="url(#crust)" stroke="#b77932"
-stroke-width="2"/>
-
-<circle cx="140" cy="140" r="115"
-fill="#bd4526"/>
-
-<circle cx="140" cy="140" r="108"
-fill="url(#cheese)"/>
-
-<g id="toppings"></g>
-</svg>
-
-</button>
-
+<button id="pizza"
+aria-label="Приготовить пиццу"></button>
 <div><b>Нажимай на пиццу!</b></div>
 <small id="made"></small>
-
 </div>
 
 <h2>Персонал и оборудование</h2>
 <div id="shop"></div>
 
 <div class="expand">
-  <b>🏪 Расширение ресторана</b>
-  <p id="next"></p>
-
-  <div class="track">
-    <div class="fill" id="progress"></div>
-  </div>
-
-  <button class="buy" id="expand"></button>
+<b>🏪 Расширение ресторана</b>
+<p id="next"></p>
+<div class="track">
+<div class="fill" id="progress"></div>
+</div>
+<button class="buy" id="expand"></button>
 </div>
 
 <footer>
-  <button id="reset">Начать заново</button>
-  <p>
-    <small>Версия 2.0 · Все данные вымышлены</small>
-  </p>
+<button id="reset">Начать заново</button>
+<p>Версия 2.1 · Все данные вымышлены</p>
 </footer>
 
 </main>
 
 <script>
 
-// Уровни ресторана
-// Название, стоимость, лимиты персонала и печей
-
-const stages = [
-  ['Домашняя кухня', 0, [1,0,1]],
-  ['Мини-пиццерия', 5000, [2,1,1]],
-  ['Пиццерия', 25000, [4,3,2]],
-  ['Большой ресторан', 100000, [8,5,3]],
-  ['Флагман', 500000, [12,10,5]]
+const stages=[
+['Домашняя кухня',0,[1,0,1]],
+['Мини-пиццерия',5000,[2,1,1]],
+['Пиццерия',25000,[4,3,2]],
+['Большой ресторан',100000,[8,5,3]],
+['Флагман',500000,[12,10,5]]
 ];
 
-// Магазин улучшений
-
-const items = [
-  ['👨‍🍳','Пиццамейкер',100,5,0],
-  ['🛵','Курьер',1200,0,20],
-  ['🔥','Печь',500,15,0]
+const items=[
+['👨‍🍳','Пиццамейкер',100,5,0],
+['🛵','Курьер',1200,0,20],
+['🔥','Печь',500,15,0]
 ];
 
-const fresh = () => ({
-  cash: 0,
-  made: 0,
-  level: 0,
-  staff: [0,0,0]
+const fresh=()=>({
+cash:0,
+made:0,
+level:0,
+staff:[0,0,0]
 });
 
-let s = fresh();
-const key = 'pizzaEmpireV2';
+let s=fresh();
+const key='pizzaEmpireV2';
 
-// Загрузка сохранения и перенос старого прогресса
+try{
+let v=JSON.parse(localStorage.getItem(key));
 
-try {
-  let v = JSON.parse(localStorage.getItem(key));
+if(v&&Array.isArray(v.staff)&&
+v.staff.length===3&&
+Number.isInteger(v.level)&&
+v.level>=0&&v.level<5){
+s=v;
+}else{
+let old=JSON.parse(
+localStorage.getItem('pizzaEmpire')
+)||JSON.parse(
+localStorage.getItem('empireClicker')
+);
 
-  if (
-    v &&
-    Array.isArray(v.staff) &&
-    v.staff.length === 3 &&
-    Number.isInteger(v.level) &&
-    v.level >= 0 &&
-    v.level < 5
-  ) {
-    s = v;
-  } else {
-    let old = JSON.parse(
-      localStorage.getItem('pizzaEmpire')
-    );
+if(old&&Array.isArray(old.levels)){
+let l=old.levels;
+s.cash=Math.max(0,Number(old.cash)||0);
+s.made=Math.max(0,Number(old.made)||0);
 
-    if (!old) {
-      old = JSON.parse(
-        localStorage.getItem('empireClicker')
-      );
-    }
+s.level=l[7]||l[6]?4:
+l[5]?3:l[4]?2:l[3]?1:0;
 
-    if (old && Array.isArray(old.levels)) {
-      let l = old.levels;
+let counts=[l[0]||0,l[2]||0,l[1]||0];
 
-      s.cash = Math.max(0, Number(old.cash) || 0);
-      s.made = Math.max(0, Number(old.made) || 0);
-
-      s.level = l[7] || l[6] ? 4 :
-                l[5] ? 3 :
-                l[4] ? 2 :
-                l[3] ? 1 : 0;
-
-      let counts = [
-        l[0] || 0,
-        l[2] || 0,
-        l[1] || 0
-      ];
-
-      while (
-        s.level < 4 &&
-        counts.some(
-          (n,i) => n > stages[s.level][2][i]
-        )
-      ) {
-        s.level++;
-      }
-
-      s.staff = counts.map(
-        (n,i) => Math.min(n, stages[s.level][2][i])
-      );
-
-      counts.forEach((n,i) => {
-        for (let j = s.staff[i]; j < n; j++) {
-          s.cash += Math.ceil(
-            items[i][2] * 1.65 ** j / 10
-          ) * 10;
-        }
-      });
-    }
-  }
-} catch(e) {}
-
-// Основные функции
-
-const $ = id => document.getElementById(id);
-
-const fmt = n =>
-  Math.floor(n).toLocaleString('ru-RU') + ' ₽';
-
-const price = i =>
-  Math.ceil(
-    items[i][2] * 1.65 ** s.staff[i] / 10
-  ) * 10;
-
-const power = () =>
-  10 + s.staff[0] * 5 + s.staff[2] * 15;
-
-const passive = () =>
-  s.staff[1] * 20;
-
-function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(s));
-  } catch(e) {}
+while(s.level<4&&counts.some(
+(n,i)=>n>stages[s.level][2][i])){
+s.level++;
 }
 
-// Рисуем круглую пиццу
+s.staff=counts.map(
+(n,i)=>Math.min(n,stages[s.level][2][i])
+);
 
-let h = '';
+counts.forEach((n,i)=>{
+for(let j=s.staff[i];j<n;j++){
+s.cash+=Math.ceil(
+items[i][2]*1.65**j/10
+)*10;
+}
+});
+}
+}
+}catch(e){}
 
-for (let i = 0; i < 85; i++) {
-  let a = i * 2.39996;
-  let r = 105 * Math.sqrt((i + .5) / 85);
+const $=id=>document.getElementById(id);
 
-  h += `<ellipse
-    cx="${140 + Math.cos(a) * r}"
-    cy="${140 + Math.sin(a) * r}"
-    rx="3" ry="1.7"
-    fill="#b27835" opacity=".4"/>`;
+const fmt=n=>
+Math.floor(n).toLocaleString('ru-RU')+' ₽';
+
+const price=i=>
+Math.ceil(items[i][2]*1.65**s.staff[i]/10)*10;
+
+const power=()=>
+10+s.staff[0]*5+s.staff[2]*15;
+
+const passive=()=>s.staff[1]*20;
+
+function save(){
+try{
+localStorage.setItem(key,JSON.stringify(s));
+}catch(e){}
 }
 
-for (let i = 0; i < 24; i++) {
-  let a = i * 2.39996;
-  let r = 94 * Math.sqrt((i + .5) / 24);
+function drawPizza(id){
 
-  h += `<g transform="translate(
-    ${140 + Math.cos(a) * r}
-    ${140 + Math.sin(a) * r})">
+let h=`
+<svg viewBox="0 0 280 280">
+<defs>
+<radialGradient id="crust-${id}">
+<stop stop-color="#ffdb94"/>
+<stop offset=".86" stop-color="#e8ac58"/>
+<stop offset="1" stop-color="#b87934"/>
+</radialGradient>
+<radialGradient id="cheese-${id}">
+<stop stop-color="#fff0a7"/>
+<stop offset="1" stop-color="#efb33d"/>
+</radialGradient>
+</defs>
+<circle cx="140" cy="140" r="132"
+fill="url(#crust-${id})"
+stroke="#b77932" stroke-width="2"/>
+<circle cx="140" cy="140" r="115"
+fill="#bd4526"/>
+<circle cx="140" cy="140" r="108"
+fill="url(#cheese-${id})"/>
+`;
 
-    <circle r="11.5"
-      fill="#b13c27"
-      stroke="#923322"
-      stroke-width="1.5"/>
-
-    <circle cx="-4" cy="-3" r="2"
-      fill="#e48a60"/>
-
-    <circle cx="4" cy="4" r="1.7"
-      fill="#efad78"/>
-  </g>`;
+for(let i=0;i<85;i++){
+let a=i*2.39996;
+let r=105*Math.sqrt((i+.5)/85);
+h+=`<ellipse
+cx="${140+Math.cos(a)*r}"
+cy="${140+Math.sin(a)*r}"
+rx="3" ry="1.7"
+fill="#b27835" opacity=".4"/>`;
 }
 
-$('toppings').innerHTML = h;
+for(let i=0;i<24;i++){
+let a=i*2.39996;
+let r=94*Math.sqrt((i+.5)/24);
+h+=`<g transform="translate(
+${140+Math.cos(a)*r}
+${140+Math.sin(a)*r})">
+<circle r="11.5" fill="#b13c27"
+stroke="#923322" stroke-width="1.5"/>
+<circle cx="-4" cy="-3" r="2"
+fill="#e48a60"/>
+<circle cx="4" cy="4" r="1.7"
+fill="#efad78"/>
+</g>`;
+}
 
-// Создание магазина
+$(id).innerHTML=h+'</svg>';
+}
 
-$('shop').innerHTML = items.map((v,i) => `
-  <div class="item">
-    <span class="ico">${v[0]}</span>
+drawPizza('pizza');
+drawPizza('heroPizza');
 
-    <div class="info">
-      <b>${v[1]}</b><br>
-
-      <small>
-        +${v[3] || v[4]} ₽/${v[3] ? 'клик' : 'сек'}
-      </small>
-
-      <div class="track">
-        <div class="fill" id="bar${i}"></div>
-      </div>
-
-      <small id="limit${i}"></small>
-    </div>
-
-    <button class="buy" id="buy${i}"></button>
-  </div>
+$('shop').innerHTML=items.map((v,i)=>`
+<div class="item">
+<span class="ico">${v[0]}</span>
+<div class="info">
+<b>${v[1]}</b><br>
+<small>
++${v[3]||v[4]} ₽/${v[3]?'клик':'сек'}
+</small>
+<div class="track">
+<div class="fill" id="bar${i}"></div>
+</div>
+<small id="limit${i}"></small>
+</div>
+<button class="buy" id="buy${i}"></button>
+</div>
 `).join('');
 
-// Обновление интерфейса
+function render(){
 
-function render() {
-  $('name').textContent =
-    stages[s.level][0] +
-    ' · Уровень ' + (s.level + 1);
+$('name').textContent=
+stages[s.level][0]+
+' · Уровень '+(s.level+1);
 
-  $('cash').textContent = fmt(s.cash);
-  $('power').textContent = fmt(power());
-  $('passive').textContent = fmt(passive());
+$('cash').textContent=fmt(s.cash);
+$('power').textContent=fmt(power());
+$('passive').textContent=fmt(passive());
 
-  $('made').textContent =
-    'Приготовлено: ' +
-    s.made.toLocaleString('ru-RU');
+$('made').textContent=
+'Приготовлено пицц: '+
+s.made.toLocaleString('ru-RU');
 
-  items.forEach((v,i) => {
-    let cap = stages[s.level][2][i];
-    let n = s.staff[i];
-    let b = $('buy' + i);
+items.forEach((v,i)=>{
 
-    $('limit' + i).textContent =
-      n + ' из ' + cap +
-      (n >= cap ? ' · Лимит' : '');
+let cap=stages[s.level][2][i];
+let n=s.staff[i];
+let b=$('buy'+i);
 
-    $('bar' + i).style.width =
-      (cap ? n / cap * 100 : 0) + '%';
+$('limit'+i).textContent=
+n+' из '+cap+(n>=cap?' · Лимит':'');
 
-    b.textContent =
-      n >= cap ? 'Лимит' : fmt(price(i));
+$('bar'+i).style.width=
+(cap?n/cap*100:0)+'%';
 
-    b.disabled =
-      n >= cap || s.cash < price(i);
-  });
+b.textContent=
+n>=cap?'Лимит':fmt(price(i));
 
-  let next = stages[s.level + 1];
+b.disabled=n>=cap||s.cash<price(i);
 
-  $('next').textContent = next
-    ? 'Следующий этап: ' + next[0]
-    : 'Максимальный уровень ресторана!';
-
-  $('expand').textContent = next
-    ? 'Расширить за ' + fmt(next[1])
-    : '🏆 Флагман открыт';
-
-  $('expand').disabled =
-    !next || s.cash < next[1];
-
-  $('progress').style.width =
-    (next
-      ? Math.min(100, s.cash / next[1] * 100)
-      : 100) + '%';
-
-  save();
-}
-
-// Покупка персонала и оборудования
-
-items.forEach((v,i) => {
-  $('buy' + i).onclick = () => {
-    let p = price(i);
-
-    if (
-      s.cash >= p &&
-      s.staff[i] < stages[s.level][2][i]
-    ) {
-      s.cash -= p;
-      s.staff[i]++;
-      render();
-    }
-  };
 });
 
-// Расширение ресторана
+let next=stages[s.level+1];
 
-$('expand').onclick = () => {
-  let n = stages[s.level + 1];
+$('next').textContent=next?
+'Следующий этап: '+next[0]:
+'Максимальный уровень ресторана!';
 
-  if (n && s.cash >= n[1]) {
-    s.cash -= n[1];
-    s.level++;
-    render();
-  }
+$('expand').textContent=next?
+'Расширить за '+fmt(next[1]):
+'🏆 Флагман открыт';
+
+$('expand').disabled=
+!next||s.cash<next[1];
+
+$('progress').style.width=
+(next?Math.min(100,s.cash/next[1]*100):100)+'%';
+
+save();
+}
+
+items.forEach((v,i)=>{
+$('buy'+i).onclick=()=>{
+let p=price(i);
+if(s.cash>=p&&
+s.staff[i]<stages[s.level][2][i]){
+s.cash-=p;
+s.staff[i]++;
+render();
+}
+};
+});
+
+$('expand').onclick=()=>{
+let n=stages[s.level+1];
+if(n&&s.cash>=n[1]){
+s.cash-=n[1];
+s.level++;
+render();
+}
 };
 
-// Нажатие на пиццу
+$('pizza').onclick=()=>{
 
-$('pizza').onclick = () => {
-  let p = power();
+let p=power();
+s.cash+=p;
+s.made++;
 
-  s.cash += p;
-  s.made++;
+let b=$('pizza');
+b.classList.remove('bounce');
+void b.offsetWidth;
+b.classList.add('bounce');
 
-  let b = $('pizza');
+let f=document.createElement('span');
+f.className='float';
+f.textContent='+'+fmt(p);
+f.style.left=(22+Math.random()*40)+'%';
+f.style.top='42%';
 
-  b.classList.remove('bounce');
-  void b.offsetWidth;
-  b.classList.add('bounce');
-
-  let f = document.createElement('span');
-
-  f.className = 'float';
-  f.textContent = '+' + fmt(p);
-  f.style.left = (22 + Math.random() * 40) + '%';
-  f.style.top = '42%';
-
-  $('play').appendChild(f);
-
-  setTimeout(() => f.remove(), 800);
-
-  render();
-};
-
-// Сброс игры
-
-$('reset').onclick = () => {
-  if (confirm('Начать заново?')) {
-    s = fresh();
-    render();
-  }
-};
-
-// Пассивный заработок
-
-setInterval(() => {
-  if (passive()) {
-    s.cash += passive();
-    render();
-  }
-}, 1000);
+$('play').appendChild(f);
+setTimeout(()=>f.remove(),800);
 
 render();
+};
+
+$('reset').onclick=()=>{
+if(confirm('Начать заново?')){
+s=fresh();
+render();
+}
+};
+
+setInterval(()=>{
+if(!$('game').hidden&&passive()){
+s.cash+=passive();
+render();
+}
+},1000);
+
+function screen(){
+
+const playing=location.hash==='#game';
+
+$('welcome').hidden=playing;
+$('game').hidden=!playing;
+
+$('start').textContent=
+s.made||s.cash||s.level||
+s.staff.some(Boolean)?
+'▶ Продолжить игру':
+'▶ Начать играть';
+
+window.scrollTo(0,0);
+}
+
+$('about').onclick=()=>{
+location.hash='about';
+};
+
+window.addEventListener('hashchange',screen);
+
+render();
+screen();
 
 </script>
 </body>

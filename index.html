@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Пицца Империя 2.1</title>
+<title>Пицца Империя 2.2</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -80,13 +81,19 @@ line-height:2;
 font-weight:600;
 }
 .end{text-align:center;margin-top:25px}
-#about,#reset{
+#about,#reset,#privacySettings{
 border:0;
 background:none;
 color:#315c40;
 padding:12px;
 font:inherit;
 cursor:pointer;
+}
+#privacySettings{
+display:block;
+margin:auto;
+text-decoration:underline;
+font-size:12px;
 }
 #cash{
 font-size:38px;
@@ -193,14 +200,30 @@ padding:20px 10px;
 color:#806e5c;
 font-size:12px;
 }
+#privacy{
+position:fixed;
+bottom:12px;
+left:12px;
+right:12px;
+max-width:520px;
+margin:auto;
+background:#fffaf2;
+border:1px solid #bca98a;
+border-radius:16px;
+padding:16px;
+z-index:100;
+box-shadow:0 4px 24px #0003;
+}
+#privacy button{margin:5px}
 </style>
 </head>
+
 <body>
 
 <main id="welcome">
 
 <header>
-<small>ЭКОНОМИЧЕСКИЙ КЛИКЕР · 2.1</small>
+<small>ЭКОНОМИЧЕСКИЙ КЛИКЕР · 2.2</small>
 <div class="hero-pizza" id="heroPizza"></div>
 <h1>Пицца Империя</h1>
 <div class="slogan">
@@ -315,12 +338,192 @@ aria-label="Приготовить пиццу"></button>
 
 <footer>
 <button id="reset">Начать заново</button>
-<p>Версия 2.1 · Все данные вымышлены</p>
+<p>Версия 2.2 · Все данные вымышлены</p>
 </footer>
 
 </main>
 
+<button id="privacySettings">
+Настройки аналитики
+</button>
+
+<section id="privacy" hidden>
+
+<b>Статистика игры</b>
+
+<p>
+С твоего согласия Google Analytics использует
+идентификаторы браузера и сведения об устройстве
+для статистики посещений и игровых действий.
+Имена и почту мы не запрашиваем.
+Отказ не влияет на игру.
+</p>
+
+<a href="https://policies.google.com/privacy"
+target="_blank" rel="noopener">
+Политика конфиденциальности Google
+</a>
+
+<br>
+
+<button class="buy" id="acceptAnalytics">
+Разрешить
+</button>
+
+<button class="buy" id="rejectAnalytics">
+Отказаться
+</button>
+
+</section>
+
 <script>
+
+// FIREBASE ANALYTICS
+
+let analyticsSend=null;
+let analyticsAllowed=false;
+let played=false;
+let pizzaBatch=0;
+let pending=[];
+let loading=false;
+
+function track(name,params={}){
+if(!analyticsAllowed)return;
+if(analyticsSend){
+analyticsSend(name,params);
+}else if(pending.length<100){
+pending.push([name,params]);
+}
+}
+
+function flushPizza(){
+if(pizzaBatch){
+track('pizza_batch',{
+pizza_count:pizzaBatch
+});
+pizzaBatch=0;
+}
+}
+
+setInterval(flushPizza,10000);
+
+document.addEventListener(
+'visibilitychange',()=>{
+if(document.hidden)flushPizza();
+});
+
+async function enableAnalytics(){
+
+analyticsAllowed=true;
+
+window['ga-disable-G-MEK0HDBN8Q']=false;
+
+if(analyticsSend||loading)return;
+
+loading=true;
+
+try{
+
+const [
+{initializeApp},
+{getAnalytics,logEvent,isSupported}
+]=await Promise.all([
+
+import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+
+import('https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js')
+
+]);
+
+if(!analyticsAllowed)return;
+if(!await isSupported())return;
+if(!analyticsAllowed)return;
+
+const firebaseConfig={
+apiKey:"AIzaSyDRWd7TQTR-K5WwH6ZNUuXq6eGcMx8eVek",
+authDomain:"pizza-empire-43d59.firebaseapp.com",
+projectId:"pizza-empire-43d59",
+storageBucket:"pizza-empire-43d59.firebasestorage.app",
+messagingSenderId:"87839023494",
+appId:"1:87839023494:web:f92aace3c68df9a3bc4c07",
+measurementId:"G-MEK0HDBN8Q"
+};
+
+const app=initializeApp(firebaseConfig);
+const analytics=getAnalytics(app);
+
+analyticsSend=(name,params)=>{
+if(analyticsAllowed){
+try{
+logEvent(analytics,name,params);
+}catch(e){}
+}
+};
+
+pending.splice(0).forEach(([n,p])=>{
+analyticsSend(n,p);
+});
+
+}catch(e){
+console.warn('Analytics unavailable',e);
+}finally{
+loading=false;
+}
+}
+
+function chooseAnalytics(yes){
+
+analyticsAllowed=yes;
+
+try{
+localStorage.setItem(
+'pizzaAnalyticsConsent',
+yes?'yes':'no'
+);
+}catch(e){}
+
+document.getElementById('privacy').hidden=true;
+
+if(yes){
+enableAnalytics();
+if(location.hash==='#game'){
+track('game_start');
+}
+}else{
+window['ga-disable-G-MEK0HDBN8Q']=true;
+pending=[];
+pizzaBatch=0;
+played=false;
+}
+}
+
+document.getElementById('privacySettings').onclick=()=>{
+document.getElementById('privacy').hidden=false;
+};
+
+document.getElementById('acceptAnalytics').onclick=()=>{
+chooseAnalytics(true);
+};
+
+document.getElementById('rejectAnalytics').onclick=()=>{
+chooseAnalytics(false);
+};
+
+let consent;
+
+try{
+consent=localStorage.getItem(
+'pizzaAnalyticsConsent'
+);
+}catch(e){}
+
+if(consent==='yes'){
+enableAnalytics();
+}else if(consent!=='no'){
+document.getElementById('privacy').hidden=false;
+}
+
+// ИГРОВАЯ ЭКОНОМИКА
 
 const stages=[
 ['Домашняя кухня',0,[1,0,1]],
@@ -346,15 +549,21 @@ staff:[0,0,0]
 let s=fresh();
 const key='pizzaEmpireV2';
 
+// СОХРАНЕНИЕ ПРОГРЕССА
+
 try{
+
 let v=JSON.parse(localStorage.getItem(key));
 
 if(v&&Array.isArray(v.staff)&&
 v.staff.length===3&&
 Number.isInteger(v.level)&&
 v.level>=0&&v.level<5){
+
 s=v;
+
 }else{
+
 let old=JSON.parse(
 localStorage.getItem('pizzaEmpire')
 )||JSON.parse(
@@ -362,7 +571,9 @@ localStorage.getItem('empireClicker')
 );
 
 if(old&&Array.isArray(old.levels)){
+
 let l=old.levels;
+
 s.cash=Math.max(0,Number(old.cash)||0);
 s.made=Math.max(0,Number(old.made)||0);
 
@@ -387,6 +598,7 @@ items[i][2]*1.65**j/10
 )*10;
 }
 });
+
 }
 }
 }catch(e){}
@@ -409,6 +621,8 @@ try{
 localStorage.setItem(key,JSON.stringify(s));
 }catch(e){}
 }
+
+// КРУГЛАЯ ПИЦЦА
 
 function drawPizza(id){
 
@@ -435,18 +649,23 @@ fill="url(#cheese-${id})"/>
 `;
 
 for(let i=0;i<85;i++){
+
 let a=i*2.39996;
 let r=105*Math.sqrt((i+.5)/85);
+
 h+=`<ellipse
 cx="${140+Math.cos(a)*r}"
 cy="${140+Math.sin(a)*r}"
 rx="3" ry="1.7"
 fill="#b27835" opacity=".4"/>`;
+
 }
 
 for(let i=0;i<24;i++){
+
 let a=i*2.39996;
 let r=94*Math.sqrt((i+.5)/24);
+
 h+=`<g transform="translate(
 ${140+Math.cos(a)*r}
 ${140+Math.sin(a)*r})">
@@ -457,30 +676,47 @@ fill="#e48a60"/>
 <circle cx="4" cy="4" r="1.7"
 fill="#efad78"/>
 </g>`;
+
 }
 
 $(id).innerHTML=h+'</svg>';
+
 }
 
 drawPizza('pizza');
 drawPizza('heroPizza');
 
+// МАГАЗИН
+
 $('shop').innerHTML=items.map((v,i)=>`
+
 <div class="item">
+
 <span class="ico">${v[0]}</span>
+
 <div class="info">
+
 <b>${v[1]}</b><br>
+
 <small>
 +${v[3]||v[4]} ₽/${v[3]?'клик':'сек'}
 </small>
+
 <div class="track">
 <div class="fill" id="bar${i}"></div>
 </div>
+
 <small id="limit${i}"></small>
+
 </div>
+
 <button class="buy" id="buy${i}"></button>
+
 </div>
+
 `).join('');
+
+// ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
 
 function render(){
 
@@ -532,65 +768,139 @@ $('progress').style.width=
 (next?Math.min(100,s.cash/next[1]*100):100)+'%';
 
 save();
+
 }
+
+// ПОКУПКА ПЕРСОНАЛА
 
 items.forEach((v,i)=>{
+
 $('buy'+i).onclick=()=>{
+
 let p=price(i);
+
 if(s.cash>=p&&
 s.staff[i]<stages[s.level][2][i]){
+
 s.cash-=p;
 s.staff[i]++;
-render();
-}
-};
+
+track('upgrade_bought',{
+upgrade_type:[
+'pizzamaker','courier','oven'
+][i]
 });
 
+render();
+
+}
+
+};
+
+});
+
+// РАСШИРЕНИЕ РЕСТОРАНА
+
 $('expand').onclick=()=>{
+
 let n=stages[s.level+1];
+
 if(n&&s.cash>=n[1]){
+
 s.cash-=n[1];
 s.level++;
-render();
+
+track('restaurant_level',{
+restaurant_level:s.level+1
+});
+
+if(s.level===4){
+track('flagship_reached');
 }
+
+render();
+
+}
+
 };
+
+// НАЖАТИЕ НА ПИЦЦУ
 
 $('pizza').onclick=()=>{
 
 let p=power();
+
 s.cash+=p;
 s.made++;
 
+if(analyticsAllowed){
+
+if(!played){
+played=true;
+track('game_played');
+}
+
+pizzaBatch++;
+
+if(pizzaBatch>=50){
+flushPizza();
+}
+
+}
+
 let b=$('pizza');
+
 b.classList.remove('bounce');
+
 void b.offsetWidth;
+
 b.classList.add('bounce');
 
 let f=document.createElement('span');
+
 f.className='float';
 f.textContent='+'+fmt(p);
+
 f.style.left=(22+Math.random()*40)+'%';
 f.style.top='42%';
 
 $('play').appendChild(f);
+
 setTimeout(()=>f.remove(),800);
 
 render();
+
 };
+
+// СБРОС ИГРЫ
 
 $('reset').onclick=()=>{
+
 if(confirm('Начать заново?')){
+
 s=fresh();
+
 render();
+
 }
+
 };
 
+// ПАССИВНЫЙ ДОХОД
+
 setInterval(()=>{
+
 if(!$('game').hidden&&passive()){
+
 s.cash+=passive();
+
 render();
+
 }
+
 },1000);
+
+// ЛЕНДИНГ И ИГРА
 
 function screen(){
 
@@ -599,6 +909,12 @@ const playing=location.hash==='#game';
 $('welcome').hidden=playing;
 $('game').hidden=!playing;
 
+if(playing){
+track('game_start');
+}else{
+flushPizza();
+}
+
 $('start').textContent=
 s.made||s.cash||s.level||
 s.staff.some(Boolean)?
@@ -606,10 +922,13 @@ s.staff.some(Boolean)?
 '▶ Начать играть';
 
 window.scrollTo(0,0);
+
 }
 
 $('about').onclick=()=>{
+
 location.hash='about';
+
 };
 
 window.addEventListener('hashchange',screen);

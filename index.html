@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пицца Империя</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;
+ background:#fff2dc;color:#39291e;
+ font-family:Arial,sans-serif;
+ max-width:600px;margin:auto;
+}
+header{
+ background:#243e30;color:white;
+ padding:20px;border-radius:20px;
+ text-align:center;
+}
+h1{margin:0;font-size:28px}
+.balance{
+ text-align:center;padding:20px;
+ font-size:36px;font-weight:bold;
+}
+.stats{
+ display:flex;gap:10px;
+}
+.stat{
+ flex:1;background:white;
+ border-radius:14px;padding:15px;
+ text-align:center;
+}
+.stat b{
+ display:block;font-size:22px;
+ margin-top:8px;
+}
+.arena{text-align:center;padding:20px}
+#pizza{
+ font-size:145px;border:0;
+ background:none;cursor:pointer;
+ touch-action:manipulation;
+ user-select:none;
+ transition:transform .08s;
+ -webkit-tap-highlight-color:transparent;
+}
+#pizza:active{transform:scale(.88)}
+.item{
+ background:white;border-radius:14px;
+ padding:14px;margin:10px 0;
+ display:flex;align-items:center;
+ gap:10px;
+}
+.emoji{font-size:32px}
+.info{flex:1}
+small{color:#88745f}
+.buy{
+ background:#e87528;color:white;
+ border:0;padding:12px;
+ border-radius:10px;font-weight:bold;
+}
+.buy:disabled{
+ background:#e4ded3;color:#999;
+}
+.progress{
+ height:10px;background:#e1d4bc;
+ border-radius:10px;overflow:hidden;
+}
+#bar{
+ height:100%;background:#57945a;
+ width:0%;
+}
+.reset{
+ display:block;margin:25px auto;
+ border:0;background:none;color:#987;
+ padding:12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍕 Пицца Империя</h1>
+<p id="rank">Домашняя кухня</p>
+</header>
+
+<div class="balance" id="cash">0 ₽</div>
+
+<div class="stats">
+<div class="stat">
+За клик
+<b id="power">10 ₽</b>
+</div>
+<div class="stat">
+В секунду
+<b id="passive">0 ₽</b>
+</div>
+</div>
+
+<div class="arena">
+<button id="pizza">🍕</button>
+<p>Нажимай на пиццу!</p>
+<small id="made">Приготовлено: 0</small>
+</div>
+
+<p id="goal">Следующая цель: 1 000 ₽</p>
+<div class="progress">
+<div id="bar"></div>
+</div>
+
+<h2>🏪 Улучшения</h2>
+<div id="shop"></div>
+
+<button class="reset" id="reset">
+Начать заново
+</button>
+
+<script>
+const items=[
+ ["👨‍🍳","Пиццамейкер",100,5,0],
+ ["🔥","Новая печь",500,15,0],
+ ["🛵","Курьер",1200,0,20],
+ ["🏪","Мини-пиццерия",5000,30,80],
+ ["🏠","Ресторан",25000,100,350],
+ ["🏙️","Сеть пиццерий",100000,300,1500],
+ ["🏭","Фабрика",500000,1000,7000],
+ ["🌍","Франшиза",2500000,5000,35000]
+];
+
+const ranks=[
+ [0,"Домашняя кухня"],
+ [1000,"Предприниматель"],
+ [10000,"Владелец пиццерии"],
+ [50000,"Ресторатор"],
+ [250000,"Владелец сети"],
+ [1000000,"Пицца-магнат"],
+ [10000000,"Император пиццы"]
+];
+
+const fresh=()=>({
+ cash:0,total:0,made:0,
+ levels:items.map(()=>0)
+});
+
+let s=fresh();
+
+try{
+ const saved=localStorage.getItem("pizzaEmpire");
+ if(saved)s=JSON.parse(saved);
+}catch(e){}
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString("ru-RU");
+
+function save(){
+ try{
+ localStorage.setItem("pizzaEmpire",JSON.stringify(s));
+ }catch(e){}
+}
+
+function power(){
+ return 10+items.reduce(
+ (a,v,i)=>a+v[3]*s.levels[i],0);
+}
+
+function passive(){
+ return items.reduce(
+ (a,v,i)=>a+v[4]*s.levels[i],0);
+}
+
+function price(i){
+ return Math.ceil(
+ items[i][2]*Math.pow(1.65,s.levels[i])/10
+ )*10;
+}
+
+function render(){
+ $("cash").textContent=fmt(s.cash)+" ₽";
+ $("power").textContent=fmt(power())+" ₽";
+ $("passive").textContent=fmt(passive())+" ₽";
+ $("made").textContent="Приготовлено: "+fmt(s.made);
+
+ let r=ranks.filter(v=>s.total>=v[0]).length-1;
+ $("rank").textContent=ranks[r][1];
+
+ let next=ranks[r+1];
+ $("goal").textContent=next
+ ? "Следующая цель: "+fmt(next[0])+" ₽"
+ : "🏆 Империя построена!";
+
+ $("bar").style.width=(next
+ ? Math.min(100,s.total/next[0]*100)
+ : 100)+"%";
+
+ $("shop").innerHTML=items.map((v,i)=>`
+ <div class="item">
+ <div class="emoji">${v[0]}</div>
+ <div class="info">
+ <b>${v[1]}</b><br>
+ <small>+${v[3]} ₽/клик · +${v[4]} ₽/сек</small>
+ <br><small>Куплено: ${s.levels[i]}</small>
+ </div>
+ <button class="buy" onclick="buy(${i})"
+ ${s.cash<price(i)?"disabled":""}>
+ ${fmt(price(i))} ₽
+ </button>
+ </div>`).join("");
+}
+
+function buy(i){
+ let p=price(i);
+ if(s.cash>=p){
+ s.cash-=p;
+ s.levels[i]++;
+ save();
+ render();
+ }
+}
+
+$("pizza").onclick=()=>{
+ let n=power();
+ s.cash+=n;
+ s.total+=n;
+ s.made++;
+ save();
+ render();
+};
+
+setInterval(()=>{
+ let n=passive();
+ if(n>0){
+ s.cash+=n;
+ s.total+=n;
+ save();
+ render();
+ }
+},1000);
+
+$("reset").onclick=()=>{
+ if(confirm("Начать игру с нуля?")){
+ s=fresh();
+ save();
+ render();
+ }
+};
+
+render();
+</script>
+</body>
+</html>
